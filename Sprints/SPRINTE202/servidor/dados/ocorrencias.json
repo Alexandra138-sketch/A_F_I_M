@@ -1,0 +1,451 @@
+[
+  {
+    "id": "e1de5998-0a3d-4200-b506-8bfcb41fb31a",
+    "categoria": "buraco",
+    "descricao": "Buraco na estrada junto ao passeio",
+    "localizacao": {
+      "lat": 40.123,
+      "lng": -7.123
+    },
+    "temFotografia": false,
+    "estado": "resolvida",
+    "comunicacoes": 4,
+    "criadaEm": "2026-11-24T16:27:45.083Z",
+    "atualizadaEm": "2026-11-28T13:41:33.050Z",
+    "versao": 27,
+    "_cidadaos": [
+      "123e4567-e89b-42d3-a456-426614174000",
+      "223e4567-e89b-42d3-a456-426614174000",
+      "423e4567-e89b-42d3-a456-426614174000",
+      "923e4567-e89b-42d3-a456-426614174000"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "923e4567-e89b-42d3-a456-426614174000",
+        "versao": 7
+      },
+      {
+        "cidadao": "123e4567-e89b-42d3-a456-426614174000",
+        "versao": 27
+      },
+      {
+        "cidadao": "223e4567-e89b-42d3-a456-426614174000",
+        "versao": 27
+      },
+      {
+        "cidadao": "423e4567-e89b-42d3-a456-426614174000",
+        "versao": 27
+      },
+      {
+        "cidadao": "923e4567-e89b-42d3-a456-426614174000",
+        "versao": 27
+      }
+    ]
+  },
+  {
+    "id": "ecddbe18-f3c3-4815-b45a-971bf6e8e0ab",
+    "categoria": "buraco",
+    "descricao": "Outro buraco numa zona diferente da estrada",
+    "localizacao": {
+      "lat": 40.123225,
+      "lng": -7.123
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 1,
+    "criadaEm": "2026-11-24T16:32:11.694Z",
+    "atualizadaEm": "2026-11-24T16:32:11.694Z",
+    "versao": 3,
+    "_cidadaos": [
+      "323e4567-e89b-42d3-a456-426614174000"
+    ]
+  },
+  {
+    "id": "e1588f3a-b549-4fb2-8f0d-2f7b04cc6ddc",
+    "categoria": "outro",
+    "descricao": "Buraco na estrada com fotografia",
+    "localizacao": {
+      "lat": 41,
+      "lng": -8
+    },
+    "temFotografia": true,
+    "estado": "aberta",
+    "comunicacoes": 3,
+    "criadaEm": "2026-11-24T17:13:57.399Z",
+    "atualizadaEm": "2026-11-28T12:24:26.763Z",
+    "versao": 20,
+    "_cidadaos": [
+      "723e4567-e89b-42d3-a456-426614174000",
+      "7f3a2c10-6b84-4d21-9a53-2e7c8b1f6049",
+      "8a4b2c10-6b84-4d21-9a53-2e7c8b1f6049"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "8a4b2c10-6b84-4d21-9a53-2e7c8b1f6049",
+        "versao": 20
+      }
+    ]
+  },
+  {
+    "id": "35d6e80f-6474-4deb-9fbd-2030a9731fd5",
+    "categoria": "buraco",
+    "descricao": "Teste de idempotencia",
+    "localizacao": {
+      "lat": 40.5,
+      "lng": -7.5
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 3,
+    "criadaEm": "2026-11-25T17:36:24.097Z",
+    "atualizadaEm": "2026-11-25T17:39:57.957Z",
+    "versao": 11,
+    "_cidadaos": [
+      "923e4567-e89b-42d3-a456-426614174000",
+      "823e4567-e89b-42d3-a456-426614174000",
+      "723e4567-e89b-42d3-a456-426614174000"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "923e4567-e89b-42d3-a456-426614174000",
+        "versao": 9
+      },
+      {
+        "cidadao": "823e4567-e89b-42d3-a456-426614174000",
+        "versao": 10
+      },
+      {
+        "cidadao": "723e4567-e89b-42d3-a456-426614174000",
+        "versao": 11
+      }
+    ]
+  },
+  {
+    "id": "ecbf32ab-c2f4-488b-aa1e-70f64d3ba291",
+    "categoria": "buraco",
+    "descricao": "Teste final de idempotencia",
+    "localizacao": {
+      "lat": 40.6,
+      "lng": -7.6
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 2,
+    "criadaEm": "2026-11-25T17:56:50.314Z",
+    "atualizadaEm": "2026-11-25T17:57:36.127Z",
+    "versao": 13,
+    "_cidadaos": [
+      "923e4567-e89b-42d3-a456-426614174000",
+      "523e4567-e89b-42d3-a456-426614174000"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "923e4567-e89b-42d3-a456-426614174000",
+        "versao": 12
+      },
+      {
+        "cidadao": "523e4567-e89b-42d3-a456-426614174000",
+        "versao": 13
+      }
+    ]
+  },
+  {
+    "id": "78c127c8-36b6-494f-a6ca-f1e4425493b9",
+    "categoria": "buraco",
+    "descricao": "Teste de perda de resposta",
+    "localizacao": {
+      "lat": 40.656,
+      "lng": -7.912
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 1,
+    "criadaEm": "2026-11-25T18:12:25.898Z",
+    "atualizadaEm": "2026-11-25T18:12:25.898Z",
+    "versao": 14,
+    "_cidadaos": [
+      "823e4567-e89b-42d3-a456-426614174000"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "823e4567-e89b-42d3-a456-426614174000",
+        "versao": 14
+      }
+    ]
+  },
+  {
+    "id": "bf6088b9-5fac-43a5-9350-34ec6192952d",
+    "categoria": "buraco",
+    "descricao": "Teste de perda de resposta por chave",
+    "localizacao": {
+      "lat": 40.7,
+      "lng": -7.9
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 5,
+    "criadaEm": "2026-11-25T18:27:31.482Z",
+    "atualizadaEm": "2026-11-28T12:45:46.268Z",
+    "versao": 22,
+    "_cidadaos": [
+      "823e4567-e89b-42d3-a456-426614174010",
+      "823e4567-e89b-42d3-a456-426614174020",
+      "923e4567-e89b-42d3-a456-426614174001",
+      "823e4567-e89b-42d3-a456-426614174002",
+      "723e4567-e89b-42d3-a456-426614174000"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "823e4567-e89b-42d3-a456-426614174010",
+        "versao": 15
+      },
+      {
+        "cidadao": "823e4567-e89b-42d3-a456-426614174020",
+        "versao": 16
+      },
+      {
+        "cidadao": "923e4567-e89b-42d3-a456-426614174001",
+        "versao": 18
+      },
+      {
+        "cidadao": "823e4567-e89b-42d3-a456-426614174002",
+        "versao": 19
+      },
+      {
+        "cidadao": "723e4567-e89b-42d3-a456-426614174000",
+        "versao": 22
+      }
+    ]
+  },
+  {
+    "id": "766db101-1349-4300-a3db-0da42c2a9425",
+    "categoria": "buraco",
+    "descricao": "Teste com uma segunda chave de idempotencia",
+    "localizacao": {
+      "lat": 40.75,
+      "lng": -7.95
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 1,
+    "criadaEm": "2026-11-25T18:28:48.049Z",
+    "atualizadaEm": "2026-11-25T18:28:48.049Z",
+    "versao": 17,
+    "_cidadaos": [
+      "823e4567-e89b-42d3-a456-426614174030"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "823e4567-e89b-42d3-a456-426614174030",
+        "versao": 17
+      }
+    ]
+  },
+  {
+    "id": "b3b343b1-247f-48a1-a963-b2703cac7756",
+    "categoria": "buraco",
+    "descricao": "Buraco no pavimento",
+    "localizacao": {
+      "lat": 40.281,
+      "lng": -7.504
+    },
+    "temFotografia": false,
+    "estado": "resolvida",
+    "comunicacoes": 2,
+    "criadaEm": "2026-11-28T12:58:12.341Z",
+    "atualizadaEm": "2026-11-28T13:00:12.034Z",
+    "versao": 26,
+    "_cidadaos": [
+      "11111111-1111-4111-8111-111111111111",
+      "22222222-2222-4222-8222-222222222222"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "11111111-1111-4111-8111-111111111111",
+        "versao": 23
+      },
+      {
+        "cidadao": "22222222-2222-4222-8222-222222222222",
+        "versao": 24
+      }
+    ]
+  },
+  {
+    "id": "0a4410be-b7a8-4da3-9f87-aa81b6ad1275",
+    "categoria": "semaforo",
+    "descricao": "Semáforo avariado",
+    "localizacao": {
+      "lat": 40.281072,
+      "lng": -7.504
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 1,
+    "criadaEm": "2026-11-28T12:58:56.376Z",
+    "atualizadaEm": "2026-11-28T12:58:56.376Z",
+    "versao": 25,
+    "_cidadaos": [
+      "33333333-3333-4333-8333-333333333333"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "33333333-3333-4333-8333-333333333333",
+        "versao": 25
+      }
+    ]
+  },
+  {
+    "id": "948944ec-d417-41ba-8411-f0cce2c9fc5e",
+    "categoria": "buraco",
+    "descricao": "Buraco numa zona bastante afastada",
+    "localizacao": {
+      "lat": 40.9,
+      "lng": -7.9
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 1,
+    "criadaEm": "2026-11-28T15:20:22.068Z",
+    "atualizadaEm": "2026-11-28T15:20:22.068Z",
+    "versao": 28,
+    "_cidadaos": [
+      "823e4567-e89b-42d3-a456-426614174000"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "823e4567-e89b-42d3-a456-426614174000",
+        "versao": 28
+      }
+    ]
+  },
+  {
+    "id": "0e29fe50-4c9b-4bab-a4bb-7c9206e609ec",
+    "categoria": "buraco",
+    "descricao": "Novo buraco junto a uma ocorrencia resolvida",
+    "localizacao": {
+      "lat": 40.123,
+      "lng": -7.123
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 1,
+    "criadaEm": "2026-11-28T15:20:55.668Z",
+    "atualizadaEm": "2026-11-28T15:20:55.668Z",
+    "versao": 29,
+    "_cidadaos": [
+      "823e4567-e89b-42d3-a456-426614174000"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "823e4567-e89b-42d3-a456-426614174000",
+        "versao": 29
+      }
+    ]
+  },
+  {
+    "id": "c824b1db-2e98-4b10-8116-204f6745dc0a",
+    "categoria": "buraco",
+    "descricao": "Novo buraco numa zona com ocorrencia recusada",
+    "localizacao": {
+      "lat": 40.50001,
+      "lng": -7.5
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 1,
+    "criadaEm": "2026-11-28T15:23:36.185Z",
+    "atualizadaEm": "2026-11-28T15:23:36.185Z",
+    "versao": 30,
+    "_cidadaos": [
+      "823e4567-e89b-42d3-a456-426614174050"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "823e4567-e89b-42d3-a456-426614174050",
+        "versao": 30
+      }
+    ]
+  },
+  {
+    "id": "fdf6fff1-3f31-4ab4-a04a-e6aacec5f103",
+    "categoria": "buraco",
+    "descricao": "Buraco de teste para verificar o cabecalho Location",
+    "localizacao": {
+      "lat": 41.5,
+      "lng": -8.5
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 2,
+    "criadaEm": "2026-11-28T15:52:04.882Z",
+    "atualizadaEm": "2026-11-28T15:52:40.201Z",
+    "versao": 32,
+    "_cidadaos": [
+      "11111111-1111-4111-8111-111111111111",
+      "33333333-3333-4333-8333-333333333333"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "11111111-1111-4111-8111-111111111111",
+        "versao": 31
+      },
+      {
+        "cidadao": "33333333-3333-4333-8333-333333333333",
+        "versao": 32
+      }
+    ]
+  },
+  {
+    "id": "6f80b96b-c031-4b7a-8a8c-a9a1544e2211",
+    "categoria": "buraco",
+    "descricao": "Teste sem chave de idempotencia",
+    "localizacao": {
+      "lat": 40.712,
+      "lng": -7.912
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 2,
+    "criadaEm": "2026-11-28T16:57:52.617Z",
+    "atualizadaEm": "2026-11-28T16:58:03.036Z",
+    "versao": 34,
+    "_cidadaos": [
+      "823e4567-e89b-42d3-a456-426614174002",
+      "923e4567-e89b-42d3-a456-426614174002"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "823e4567-e89b-42d3-a456-426614174002",
+        "versao": 33
+      },
+      {
+        "cidadao": "923e4567-e89b-42d3-a456-426614174002",
+        "versao": 34
+      }
+    ]
+  },
+  {
+    "id": "f2a45d70-50b0-4654-a4c2-eceaab4d794f",
+    "categoria": "buraco",
+    "descricao": "Teste de idempotencia da criacao",
+    "localizacao": {
+      "lat": 40.713,
+      "lng": -7.913
+    },
+    "temFotografia": false,
+    "estado": "aberta",
+    "comunicacoes": 1,
+    "criadaEm": "2026-11-28T16:58:35.075Z",
+    "atualizadaEm": "2026-11-28T16:58:35.075Z",
+    "versao": 35,
+    "_cidadaos": [
+      "823e4567-e89b-42d3-a456-426614174002"
+    ],
+    "_alteracoes": [
+      {
+        "cidadao": "823e4567-e89b-42d3-a456-426614174002",
+        "versao": 35
+      }
+    ]
+  }
+]
