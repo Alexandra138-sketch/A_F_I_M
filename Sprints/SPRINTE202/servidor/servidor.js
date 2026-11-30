@@ -1,4 +1,5 @@
 'use strict';
+require('dotenv').config();
 const express = require('express');
 const pedidosIdempotentes = new Map();
 const path = require('path');
@@ -61,10 +62,6 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: '450kb' }));
-
-// Resposta provisória: o contrato existe, a funcionalidade ainda não.
-const naoImplementado = (req, res) =>
-  res.status(501).json({ erro: 'Não implementado' });
 
 // Validar uma chave UUID
 function uuidValido(chave) {
@@ -270,7 +267,7 @@ app.post('/v1/ocorrencias', validarCidadao, (req, res) => {
             '/v1/ocorrencias/' + pedidoAnterior.resposta.ocorrencia.id
         );
     
-        return res.status(pedidoAnterior.status).json(
+        return res.status(200).json(
             pedidoAnterior.resposta
         );
     }
@@ -358,7 +355,7 @@ app.post('/v1/ocorrencias/:id/reforcos', validarCidadao, (req, res) => {
             '/v1/ocorrencias/' + pedidoAnterior.resposta.ocorrencia.id
         );
     
-        return res.status(pedidoAnterior.status).json(
+        return res.status(200).json(
             pedidoAnterior.resposta
         );
     }
@@ -459,7 +456,7 @@ app.get('/v1/ocorrencias/alteracoes', validarCidadao, (req, res) => {
 
 app.patch('/v1/admin/ocorrencias/:id', validarAdmin, (req, res) => {
 
-    const { estado } = req.body;
+    const { estado } = req.body || {};
 
     const estadosValidos = ['aberta', 'em-resolucao', 'resolvida'];
 
@@ -478,6 +475,29 @@ app.patch('/v1/admin/ocorrencias/:id', validarAdmin, (req, res) => {
     }
 
     res.status(200).json(ocorrencia);
+});
+
+// Tratamento de erros da API
+app.use((err, req, res, next) => {
+    if (req.path.startsWith('/v1')) {
+        if (err.type === 'entity.parse.failed') {
+            return res.status(400).json({
+                erro: 'JSON inválido'
+            });
+        }
+
+        if (err.type === 'entity.too.large') {
+            return res.status(400).json({
+                erro: 'Corpo do pedido demasiado grande'
+            });
+        }
+
+        return res.status(500).json({
+            erro: 'Erro interno do servidor'
+        });
+    }
+
+    next(err);
 });
 
 // A PWA

@@ -954,3 +954,179 @@ A mesma ocorrência foi devolvida e o número de comunicações manteve-se em 1.
 **Resultado da segunda execução:** HTTP `200 OK`, com o cabeçalho `Idempotent-Replayed: true`.
 
 A mesma resposta foi devolvida e o número de comunicações manteve-se em 2.
+
+## 15 — Conformidade com o reporta.openapi.yaml
+
+**Requisito:** Nenhuma rota de `/v1` responde `501`; todas as respostas, incluindo as de erro, seguem o `reporta.openapi.yaml`.
+
+**1. Teste de resposta normal**
+
+Comando:
+```cmd
+curl.exe -i http://localhost:3000/v1/categorias
+```
+
+Resposta:
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+```
+
+Devolve as cinco categorias em JSON.
+
+**2. Teste de erro interno (500)**
+
+Foi provocado temporariamente um erro na rota `/v1/categorias`.
+
+Comando:
+```cmd
+curl.exe -i http://localhost:3000/v1/categorias
+```
+
+Resposta:
+```http
+HTTP/1.1 500 Internal Server Error
+Content-Type: application/json; charset=utf-8
+```
+
+Corpo:
+```json
+{"erro":"Erro interno do servidor"}
+```
+
+**3. Confirmação após o teste**
+
+Depois de remover o erro temporário:
+
+Comando:
+```cmd
+curl.exe -i http://localhost:3000/v1/categorias
+```
+
+Resposta:
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+```
+
+A rota voltou a funcionar normalmente.
+
+**4. Validação do OpenAPI**
+
+Comando:
+```cmd
+npx swagger-cli validate reporta.openapi.yaml
+```
+
+Resposta:
+```text
+reporta.openapi.yaml is valid
+```
+
+**Resultado:** Critério concluído. Não existem respostas `501` nas rotas implementadas de `/v1`.
+
+## 16 — Reforço automático de ocorrências semelhantes
+
+**Requisito:** Quando dois cidadãos diferentes comunicam um buraco a menos de 15 metros, a segunda comunicação deve reforçar a ocorrência existente, em vez de criar uma nova.
+
+**1. Teste de criação da ocorrência**
+
+Comando:
+```cmd
+curl.exe -i -X POST http://localhost:3000/v1/ocorrencias -H "Content-Type: application/json" -H "X-Cidadao: 11111111-1111-4111-8111-111111111111" -H "Idempotency-Key: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa" -d "{\"categoria\":\"buraco\",\"descricao\":\"Buraco no passeio junto à estrada\",\"localizacao\":{\"lat\":40.2810,\"lng\":-7.5040}}"
+```
+
+**Resultado obtido:**
+```http
+HTTP/1.1 201 Created
+```
+
+- Resultado: `criada`.
+- Comunicações: `1`.
+
+**2. Teste de reforço da ocorrência**
+
+Comando:
+```cmd
+curl.exe -i -X POST http://localhost:3000/v1/ocorrencias -H "Content-Type: application/json" -H "X-Cidadao: 22222222-2222-4222-8222-222222222222" -H "Idempotency-Key: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb" -d "{\"categoria\":\"buraco\",\"descricao\":\"Outro cidadão reporta o mesmo buraco\",\"localizacao\":{\"lat\":40.28105,\"lng\":-7.5040}}"
+```
+
+**Resultado obtido:**
+```http
+HTTP/1.1 200 OK
+```
+
+- Resultado: `reforcada`.
+- Comunicações: `2`.
+
+**3. Confirmação**
+
+Os dois pedidos devolveram o mesmo ID de ocorrência:
+
+`c09dd012-1f2a-4869-a04b-481468a1c074`
+
+**Resultado:** Critério concluído. A primeira comunicação criou a ocorrência e a segunda reforçou a mesma ocorrência, aumentando o número de comunicações de 1 para 2.
+
+## 17 — Impedir comunicações repetidas do mesmo cidadão
+
+**Requisito:** O mesmo cidadão, ao repetir a comunicação de uma ocorrência, recebe `200 OK` com o resultado `ja-comunicada`, sem aumentar o contador de comunicações.
+
+**1. Teste de comunicação repetida**
+
+Foi utilizado o mesmo cidadão do primeiro teste, mas com uma nova `Idempotency-Key`.
+
+**Comando:**
+```cmd
+curl.exe -i -X POST http://localhost:3000/v1/ocorrencias -H "Content-Type: application/json" -H "X-Cidadao: 11111111-1111-4111-8111-111111111111" -H "Idempotency-Key: cccccccc-cccc-4ccc-8ccc-cccccccccccc" -d "{\"categoria\":\"buraco\",\"descricao\":\"Buraco no passeio junto à estrada\",\"localizacao\":{\"lat\":40.2810,\"lng\":-7.5040}}"
+```
+
+**Resultado obtido:**
+```http
+HTTP/1.1 200 OK
+```
+
+Resposta:
+```json
+{
+  "resultado": "ja-comunicada",
+  "ocorrencia": {
+    "id": "c09dd012-1f2a-4869-a04b-481468a1c074",
+    "comunicacoes": 2
+  }
+}
+```
+
+**Resultado:** Critério concluído. O mesmo cidadão repetiu a comunicação e recebeu `ja-comunicada`. O contador manteve-se em 2, sem ser incrementado.
+
+## 18 — Simulação de indisponibilidade do servidor (503)
+
+**Requisito:** Com a variável `SIMULAR_503` ativa, o servidor deve devolver HTTP `503 Service Unavailable` e o cabeçalho `Retry-After: 2`.
+
+**1. Ativação da simulação**
+
+Comando utilizado para iniciar o servidor:
+
+```cmd
+set SIMULAR_503=1 && node servidor.js
+```
+
+**2. Teste da resposta 503**
+
+Comando:
+```cmd
+curl.exe -i -X POST http://localhost:3000/v1/ocorrencias -H "Content-Type: application/json" -H "X-Cidadao: 33333333-3333-4333-8333-333333333333" -H "Idempotency-Key: dddddddd-dddd-4ddd-8ddd-dddddddddddd" -d "{\"categoria\":\"buraco\",\"descricao\":\"Buraco para testar resposta temporariamente indisponivel\",\"localizacao\":{\"lat\":40.3000,\"lng\":-7.5000}}"
+```
+
+**Resultado obtido:**
+```http
+HTTP/1.1 503 Service Unavailable
+Retry-After: 2
+Content-Type: application/json; charset=utf-8
+```
+
+Corpo:
+```json
+{"erro":"Servidor temporariamente indisponível"}
+```
+
+**Resultado:** Critério concluído. Com `SIMULAR_503` ativa, o servidor devolveu corretamente o código HTTP `503` e o cabeçalho `Retry-After: 2`.
