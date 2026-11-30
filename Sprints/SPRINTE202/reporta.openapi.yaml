@@ -71,16 +71,20 @@ components:
         fotografia: { type: string, description: 'data URL image/jpeg, máx. 300 KB' }
         recusadas: { type: array, items: { type: string, format: uuid }, description: Candidatas que o cidadão rejeitou }
   responses:
-    BadRequest: { description: Pedido inválido, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
-    Unauthorized: { description: X-Cidadao em falta ou inválido, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
-    NotFound: { description: Não encontrada, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
-    Conflict: { description: Idempotency-Key usada com outro corpo, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+      BadRequest: { description: Pedido inválido, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+      Unauthorized: { description: X-Cidadao em falta ou inválido, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+      NotFound: { description: Não encontrada, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+      Conflict: { description: Idempotency-Key usada com outro corpo, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+      ServiceUnavailable: { description: Servidor temporariamente indisponível, headers: { Retry-After: { description: Tempo de espera antes de repetir o pedido, schema: { type: integer, example: 2 } } }, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+      InternalServerError: { description: Erro interno do servidor, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
 paths:
   /v1/categorias:
     get:
       summary: Categorias e raios
       responses:
         '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Categoria' } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
   /v1/ocorrencias/semelhantes:
     get:
       summary: Candidatas a duplicado (até 5, por distância crescente)
@@ -107,6 +111,7 @@ paths:
                         ocorrencia: { $ref: '#/components/schemas/Ocorrencia' }
                         distancia: { type: integer, description: Metros }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
   /v1/ocorrencias:
     get:
       summary: Ocorrências não resolvidas numa área (mapa)
@@ -115,6 +120,7 @@ paths:
       responses:
         '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Ocorrencia' } } } } }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
     post:
       summary: Comunicar (criar ou reforçar)
       security: [{ Cidadao: [] }]
@@ -136,6 +142,8 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
   /v1/ocorrencias/{id}/reforcos:
     post:
       summary: Reforçar uma ocorrência existente
@@ -160,13 +168,17 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
         '410': { description: Ocorrência resolvida, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
   /v1/ocorrencias/{id}/fotografia:
     get:
       parameters: [{ $ref: '#/components/parameters/Id' }]
       responses:
         '200': { description: JPEG, content: { image/jpeg: { schema: { type: string, format: binary } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
   /v1/ocorrencias/alteracoes:
     get:
       summary: O que mudou desde o cursor (só ocorrências que o cidadão comunicou ou reforçou)
@@ -184,8 +196,9 @@ paths:
                 properties:
                   ocorrencias: { type: array, items: { $ref: '#/components/schemas/Ocorrencia' } }
                   cursor: { type: integer }
-                        '400': { $ref: '#/components/responses/BadRequest' }
-                        '401': { $ref: '#/components/responses/Unauthorized' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
   /v1/admin/ocorrencias/{id}:
     patch:
       summary: Mudar o estado (administração)
@@ -204,3 +217,4 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '403': { description: Token inválido, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
         '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalServerError' }

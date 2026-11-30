@@ -86,6 +86,19 @@ function validarNovaOcorrencia(dados) {
         return false;
     }
 
+    // Verificar precisão, caso exista
+    if (
+        dados.localizacao.precisao !== undefined &&
+        dados.localizacao.precisao !== null &&
+        (
+            typeof dados.localizacao.precisao !== 'number' ||
+            !Number.isFinite(dados.localizacao.precisao) ||
+            dados.localizacao.precisao < 0
+        )
+    ) {
+        return false;
+    }
+
     // Verificar recusadas, caso exista
     if (
         dados.recusadas !== undefined &&

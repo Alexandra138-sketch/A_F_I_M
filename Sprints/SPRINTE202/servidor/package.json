@@ -3,5 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "main": "servidor.js",
-  "dependencies": { "express": "^4.19.2" }
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^4.19.2"
+  }
 }
