@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#b3261e">
+
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icones/icone-192.png">
+    <link rel="stylesheet" href="/estilos.css">
+
+    <title>Reporta</title>
+</head>
+<body>
+    <header>
+        <h1>Reporta</h1>
+        <p id="estado-rede" role="status"></p>
+    </header>
+
+    <main>
+
+        <section aria-labelledby="titulo-comunicar">
+            <h2 id="titulo-comunicar">Comunicar um problema</h2>
+
+            <form id="formulario" novalidate>
+
+                <div class="campo">
+                    <label for="categoria">Categoria</label>
+                    <select id="categoria" required aria-describedby="erro-categoria">
+                        <option value="">Escolhe uma categoria</option>
+                    </select>
+                    <p class="erro" id="erro-categoria"></p>
+                </div>
+
+                <div class="campo">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" rows="4" maxlength="500" required
+                              aria-describedby="ajuda-descricao erro-descricao"></textarea>
+                    <p class="ajuda" id="ajuda-descricao">
+                        <span id="contador">0</span>/500 (mínimo 10 caracteres)
+                    </p>
+                    <p class="erro" id="erro-descricao"></p>
+                </div>
+
+                <div class="campo">
+                    <label for="fotografia">Fotografia (opcional)</label>
+                    <input type="file" id="fotografia" accept="image/*" capture="environment">
+                    <p class="ajuda" id="estado-fotografia"></p>
+                    <img id="previa" alt="Pré-visualização da fotografia" hidden>
+                    <button type="button" id="remover-fotografia" class="secundario" hidden>Remover fotografia</button>
+                </div>
+
+                <fieldset class="campo">
+                    <legend>Localização</legend>
+                    <p id="estado-localizacao">A obter a localização…</p>
+                    <p class="aviso" id="aviso-precisao" hidden></p>
+                    <div class="botoes">
+                        <button type="button" id="obter-localizacao" class="secundario">Obter localização outra vez</button>
+                        <button type="button" id="ajustar-mapa" class="secundario">Ajustar no mapa</button>
+                    </div>
+                    <p class="ajuda" id="estado-mapa"></p>
+                    <div id="mapa" hidden></div>
+                    <p class="erro" id="erro-localizacao"></p>
+                </fieldset>
+
+                <button type="submit" id="guardar" class="primario">Comunicar</button>
+                <p id="mensagem" role="status"></p>
+            </form>
+        </section>
+
+        <section id="candidatas" aria-labelledby="titulo-candidatas" hidden>
+            <h2 id="titulo-candidatas">Já foi comunicado algo parecido?</h2>
+            <p>Perto do ponto escolhido há comunicações da mesma categoria. Se for o mesmo problema, reforça-a em vez de criares outra.</p>
+            <ul id="lista-candidatas"></ul>
+            <button type="button" id="voltar-formulario" class="secundario">Voltar ao formulário</button>
+        </section>
+
+        <section aria-labelledby="titulo-minhas">
+            <h2 id="titulo-minhas">As minhas comunicações</h2>
+            <p class="ajuda" id="estado-sync" role="status"></p>
+            <button type="button" id="sincronizar-agora" class="secundario">Sincronizar agora</button>
+            <p id="sem-comunicacoes">Ainda não comunaste nada.</p>
+            <ul id="lista-minhas"></ul>
+        </section>
+
+    </main>
+
+    <script src="/bd.js"></script>
+    <script src="/formulario.js"></script>
+    <script src="/app.js"></script>
+</body>
+</html>

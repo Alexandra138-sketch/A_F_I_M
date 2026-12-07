@@ -1,0 +1,245 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font: 16px/1.45 system-ui, sans-serif;
+    color: #1d1b1b;
+    background: #fff;
+}
+
+header {
+    background: #b3261e;
+    color: #fff;
+    padding: .75rem 1rem;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+#estado-rede {
+    margin: .25rem 0 0;
+    font-size: .875rem;
+}
+
+main {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+h2 {
+    font-size: 1.125rem;
+    margin: 1rem 0 .75rem;
+}
+
+/* ---------- formulário ---------- */
+
+.campo {
+    margin: 0 0 1.25rem;
+    padding: 0;
+    border: 0;
+}
+
+label,
+legend {
+    display: block;
+    font-weight: 600;
+    margin-bottom: .35rem;
+    padding: 0;
+}
+
+select,
+textarea,
+input[type="file"] {
+    width: 100%;
+    font: inherit;
+    padding: .65rem;
+    border: 2px solid #79747e;
+    border-radius: .5rem;
+    background: #fff;
+}
+
+select,
+input[type="file"] {
+    min-height: 2.75rem;
+}
+
+:focus-visible {
+    outline: 3px solid #1a56db;
+    outline-offset: 2px;
+}
+
+.ajuda {
+    margin: .3rem 0 0;
+    font-size: .875rem;
+    color: #49454f;
+}
+
+/* Erros e avisos: texto + símbolo + traço lateral, nunca só a cor */
+.erro:not(:empty),
+.aviso:not([hidden]) {
+    margin: .4rem 0 0;
+    padding: .5rem .75rem;
+    border-left: 5px solid #b3261e;
+    background: #fdecea;
+    font-size: .9rem;
+}
+
+.erro:not(:empty)::before {
+    content: "⚠ Erro: ";
+    font-weight: 700;
+}
+
+.aviso:not([hidden]) {
+    border-left-color: #8a5a00;
+    background: #fff4d6;
+}
+
+.aviso:not([hidden])::before {
+    content: "⚠ Atenção: ";
+    font-weight: 700;
+}
+
+#previa {
+    display: block;
+    max-width: 100%;
+    max-height: 14rem;
+    margin: .5rem 0;
+    border-radius: .5rem;
+}
+
+#mapa {
+    height: 18rem;
+    margin-top: .5rem;
+    border: 2px solid #79747e;
+    border-radius: .5rem;
+}
+
+/* ---------- botões (mínimo 44 px de altura, para o dedo) ---------- */
+
+button {
+    font: inherit;
+    min-height: 2.75rem;
+    padding: .5rem 1rem;
+    border-radius: .5rem;
+    border: 2px solid #b3261e;
+    cursor: pointer;
+}
+
+button.primario {
+    width: 100%;
+    background: #b3261e;
+    color: #fff;
+    font-weight: 700;
+}
+
+button.secundario {
+    background: #fff;
+    color: #b3261e;
+    font-weight: 600;
+}
+
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+#mensagem {
+    margin: .75rem 0 0;
+    font-weight: 600;
+}
+
+/* ---------- candidatas ---------- */
+
+#lista-candidatas {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+}
+
+.candidata {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin: 0 0 .75rem;
+    padding: .75rem;
+    border: 2px solid #79747e;
+    border-radius: .5rem;
+}
+
+.candidata img {
+    width: 6rem;
+    height: 6rem;
+    object-fit: cover;
+    border-radius: .35rem;
+}
+
+.candidata .texto {
+    flex: 1 1 12rem;
+}
+
+.candidata p {
+    margin: .2rem 0;
+}
+
+.candidata.recusada {
+    border-style: dashed;
+    opacity: .7;
+}
+
+.estado {
+    font-weight: 700;
+}
+
+
+/* ---------- as minhas comunicações ---------- */
+
+#lista-minhas {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+}
+
+.comunicacao {
+    margin: 0 0 .75rem;
+    padding: .75rem;
+    border: 2px solid #79747e;
+    border-left-width: 6px;
+    border-radius: .5rem;
+}
+
+.comunicacao p {
+    margin: .2rem 0;
+}
+
+.comunicacao .titulo {
+    font-weight: 700;
+}
+
+.comunicacao .situacao {
+    font-weight: 700;
+}
+
+/* Por enviar: traço interrompido. Erro: texto «Erro» + fundo. Nunca só a cor */
+.comunicacao.por-enviar {
+    border-style: dashed;
+}
+
+.comunicacao.com-erro {
+    border-color: #b3261e;
+    background: #fdecea;
+}
+
+.comunicacao button.primario {
+    width: auto;
+}
