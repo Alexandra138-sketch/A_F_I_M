@@ -1,5 +1,7 @@
 # Registo — Sprint E2-02: Servidor Reporta
 
+#NOTA: a pasta scriptsteste contem os scripts para realizar os testes pedidos no enunciado sprintE2-03
+
 ## 1. Autenticação dos cidadãos
 
 ### 1.1. Pedido sem identificação do cidadão
