@@ -1,0 +1,282 @@
+openapi: 3.0.3
+info:
+  title: Reporta API
+  version: 1.0.0
+  description: >
+    Comunicação de ocorrências na via pública. O servidor deteta duplicados
+    (categoria + não resolvida + distância <= raio) e reforça em vez de criar.
+servers:
+  - url: http://localhost:3000
+components:
+  securitySchemes:
+    Cidadao: { type: apiKey, in: header, name: X-Cidadao, description: UUID do dispositivo }
+    Admin: { type: apiKey, in: header, name: X-Admin-Token }
+    Sessao:
+      type: apiKey
+      in: cookie
+      name: reporta_sessao
+      description: >
+        Cookie de sessão (JWT) criado depois de entrar com GitHub; HttpOnly, Secure, SameSite=Lax.
+        É uma alternativa a X-Cidadao: com sessão válida a identidade é a conta ("github:<id>");
+        sem cookie de sessão vale X-Cidadao; com cookie inválido ou expirado a resposta é 401.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema: { type: string, format: uuid }
+      description: Chave por cidadão, guardada 24 h. Mesmo corpo => resposta guardada (Idempotent-Replayed true); outro corpo => 409.
+    Id: { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+  headers:
+    Location: { schema: { type: string }, description: URL da ocorrência }
+    Replayed: { schema: { type: string, enum: ['true'] } }
+  schemas:
+    Categoria:
+      type: object
+      required: [id, nome, raio]
+      properties:
+        id: { type: string, enum: [buraco, semaforo, iluminacao, sinalizacao, outro] }
+        nome: { type: string }
+        raio: { type: integer, description: Metros }
+    Localizacao:
+      type: object
+      required: [lat, lng]
+      properties:
+        lat: { type: number, minimum: -90, maximum: 90 }
+        lng: { type: number, minimum: -180, maximum: 180 }
+        precisao: { type: number, nullable: true, minimum: 0, description: Metros }
+    Ocorrencia:
+      type: object
+      required: [id, categoria, descricao, localizacao, temFotografia, estado, comunicacoes, criadaEm, atualizadaEm, versao]
+      properties:
+        id: { type: string, format: uuid }
+        categoria: { type: string }
+        descricao: { type: string, minLength: 10, maxLength: 500 }
+        localizacao: { $ref: '#/components/schemas/Localizacao' }
+        temFotografia: { type: boolean }
+        estado: { type: string, enum: [aberta, em-resolucao, resolvida] }
+        comunicacoes: { type: integer, minimum: 1 }
+        criadaEm: { type: string, format: date-time }
+        atualizadaEm: { type: string, format: date-time }
+        versao: { type: integer, description: Contador do servidor; é o cursor de sincronização }
+    Erro:
+      type: object
+      required: [erro]
+      properties: { erro: { type: string } }
+    Resultado:
+      type: object
+      required: [resultado, ocorrencia]
+      properties:
+        resultado: { type: string, enum: [criada, reforcada, ja-comunicada] }
+        ocorrencia: { $ref: '#/components/schemas/Ocorrencia' }
+    Sessao:
+      type: object
+      required: [autenticado]
+      properties:
+        autenticado: { type: boolean }
+        fornecedor: { type: string, enum: [github], description: Só se autenticado }
+        nome: { type: string, description: Nome da conta, só se autenticado }
+        cidadao: { type: string, example: 'github:12345', description: 'Identidade da conta ("<fornecedor>:<id>"), a que o cliente usa nas pendentes criadas sem rede; só se autenticado' }
+        expiraEm: { type: string, format: date-time, description: Só se autenticado }
+    NovaOcorrencia:
+      type: object
+      required: [categoria, descricao, localizacao]
+      properties:
+        categoria: { type: string }
+        descricao: { type: string, minLength: 10, maxLength: 500 }
+        localizacao: { $ref: '#/components/schemas/Localizacao' }
+        fotografia: { type: string, description: 'data URL image/jpeg, máx. 300 KB' }
+        recusadas: { type: array, items: { type: string, format: uuid }, description: Candidatas que o cidadão rejeitou }
+  responses:
+      BadRequest: { description: Pedido inválido, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+      Unauthorized: { description: X-Cidadao em falta ou inválido, ou sessão inválida ou expirada, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+      NotFound: { description: Não encontrada, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+      Conflict: { description: Idempotency-Key usada com outro corpo, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+      ServiceUnavailable: { description: Servidor temporariamente indisponível, headers: { Retry-After: { description: Tempo de espera antes de repetir o pedido, schema: { type: integer, example: 2 } } }, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+      InternalServerError: { description: Erro interno do servidor, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+paths:
+  /v1/categorias:
+    get:
+      summary: Categorias e raios
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Categoria' } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+  /v1/ocorrencias/semelhantes:
+    get:
+      summary: Candidatas a duplicado (até 5, por distância crescente)
+      parameters:
+        - { name: categoria, in: query, required: true, schema: { type: string } }
+        - { name: lat, in: query, required: true, schema: { type: number } }
+        - { name: lng, in: query, required: true, schema: { type: number } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [candidatas]
+                properties:
+                  candidatas:
+                    type: array
+                    maxItems: 5
+                    items:
+                      type: object
+                      required: [ocorrencia, distancia]
+                      properties:
+                        ocorrencia: { $ref: '#/components/schemas/Ocorrencia' }
+                        distancia: { type: integer, description: Metros }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+  /v1/ocorrencias:
+    get:
+      summary: Ocorrências não resolvidas numa área (mapa)
+      parameters:
+        - { name: bbox, in: query, required: true, schema: { type: string }, description: 'minLng,minLat,maxLng,maxLat' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Ocorrencia' } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+    post:
+      summary: Comunicar (criar ou reforçar)
+      security: [{ Cidadao: [] }, { Sessao: [] }]
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/NovaOcorrencia' } } }
+      responses:
+        '201':
+          description: Criada
+          headers: { Location: { $ref: '#/components/headers/Location' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Resultado' } } }
+        '200':
+          description: Reforçada (comunicacoes+1) ou já comunicada (contador inalterado); pode ser repetição (Idempotent-Replayed)
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+            Idempotent-Replayed: { $ref: '#/components/headers/Replayed' }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Resultado' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /v1/ocorrencias/{id}/reforcos:
+    post:
+      summary: Reforçar uma ocorrência existente
+      security: [{ Cidadao: [] }, { Sessao: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object, properties: { comentario: { type: string, maxLength: 500 } } }
+      responses:
+        '201':
+          description: Reforçada
+          headers: { Location: { $ref: '#/components/headers/Location' } }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Resultado' } } }
+        '200':
+          description: Já comunicada (ou repetição com Idempotent-Replayed)
+          headers:
+            Location: { $ref: '#/components/headers/Location' }
+            Idempotent-Replayed: { $ref: '#/components/headers/Replayed' }
+          content: { application/json: { schema: { $ref: '#/components/schemas/Resultado' } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '410': { description: Ocorrência resolvida, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+  /v1/ocorrencias/{id}/fotografia:
+    get:
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: JPEG, content: { image/jpeg: { schema: { type: string, format: binary } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+  /v1/ocorrencias/alteracoes:
+    get:
+      summary: O que mudou desde o cursor (só ocorrências que o cidadão comunicou ou reforçou)
+      security: [{ Cidadao: [] }, { Sessao: [] }]
+      parameters:
+        - { name: desde, in: query, required: true, schema: { type: integer, minimum: 0 } }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ocorrencias, cursor]
+                properties:
+                  ocorrencias: { type: array, items: { $ref: '#/components/schemas/Ocorrencia' } }
+                  cursor: { type: integer }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+  /v1/admin/ocorrencias/{id}:
+    patch:
+      summary: Mudar o estado (administração)
+      security: [{ Admin: [] }]
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties: { estado: { type: string, enum: [aberta, em-resolucao, resolvida] } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Ocorrencia' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { description: Token inválido, content: { application/json: { schema: { $ref: '#/components/schemas/Erro' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+  /v1/auth/github/inicio:
+    get:
+      summary: Começar a entrada com GitHub (OAuth 2.0, Authorization Code com PKCE)
+      description: >
+        Gera state e code_verifier, guarda-os num cookie HttpOnly de 10 minutos (Path=/v1/auth)
+        e redireciona para o GitHub com response_type=code, client_id, redirect_uri, state,
+        code_challenge e code_challenge_method=S256.
+      responses:
+        '302':
+          description: Redireciona para o GitHub
+          headers:
+            Location: { schema: { type: string }, description: URL de autorização do GitHub }
+            Set-Cookie: { schema: { type: string }, description: Cookie temporário reporta_oauth (state e code_verifier) }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /v1/auth/github/retorno:
+    get:
+      summary: Voltar do GitHub; troca o código pelo token (só no servidor) e cria a sessão
+      description: >
+        Compara state com o do cookie temporário (que apaga sempre). Se faltar ou for diferente
+        responde 400 e não cria sessão. Se a pessoa recusou (error=access_denied) ou a troca
+        falhar, redireciona para a aplicação com ?login=recusado ou ?login=falhou. Em sucesso cria
+        o cookie de sessão e redireciona para /?login=ok. O token do GitHub não é guardado.
+      parameters:
+        - { name: code, in: query, required: false, schema: { type: string } }
+        - { name: state, in: query, required: false, schema: { type: string } }
+        - { name: error, in: query, required: false, schema: { type: string }, description: 'Por exemplo access_denied' }
+      responses:
+        '302':
+          description: Redireciona para a aplicação (/?login=ok, /?login=recusado ou /?login=falhou)
+          headers:
+            Location: { schema: { type: string }, description: Página da aplicação }
+            Set-Cookie: { schema: { type: string }, description: Cookie de sessão reporta_sessao (só em sucesso) e remoção do cookie temporário }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/InternalServerError' }
+  /v1/sessao:
+    get:
+      summary: Estado da sessão
+      description: Responde sempre 200; com cookie ausente, inválido ou expirado, autenticado é false.
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Sessao' } } } }
+    delete:
+      summary: Terminar a sessão
+      description: Apaga o cookie de sessão. Não apaga nada no dispositivo (pendentes e histórico ficam).
+      responses:
+        '204': { description: Sessão terminada }
