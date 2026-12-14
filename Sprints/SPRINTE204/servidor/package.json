@@ -1,0 +1,14 @@
+{
+  "name": "reporta-servidor",
+  "version": "0.1.0",
+  "private": true,
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node --env-file=.env servidor.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.2"
+  }
+}
